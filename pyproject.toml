@@ -7,7 +7,7 @@ name = "opentone"
 dynamic = ["version"]
 description = "DTMF tone encoding and decoding in pure Python."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [{name = "JarbasAi", email = "jarbasai@mailfence.com"}]
 keywords = ["dtmf", "tones", "audio", "goertzel", "data-over-sound", "telephony"]
