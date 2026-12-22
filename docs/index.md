@@ -1,34 +1,50 @@
-# OpenTone
+# OpenTone documentation
+<!-- agent-hint
+covers: the reading order of the docs and one line for each page
+source: docs/
+generated: no
+verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
+see: ../README.md
+-->
 
-A data-over-sound toolkit in pure Python. OpenTone carries data through an audio
-channel using a family of schemes, each in its own submodule and sharing the WAV,
-synthesis, and Goertzel primitives in `opentone._audio`. The core schemes have no
-dependencies. The image and DSP schemes use their optional extras.
+OpenTone carries data through an audio channel: telephone tones, a modem, Morse, images and watermarks.
 
-## Schemes
-
-- [DTMF](encoding.md): telephone-keypad tones. See also [decoding](decoding.md)
-  and the [DTMF reference](dtmf-reference.md).
-- [Morse](morse.md): CW on-off keying.
-- [FSK modem](fsk.md): bytes over Bell 202 frequency-shift keying.
-- [Caller-ID](callerid.md): Bell 202 SDMF / MDMF messages.
-- [MF signalling](mf.md): multi-frequency 2-of-6 (R1).
-- [Error correction](fec.md): Reed-Solomon, shared by the modems.
-- [SSTV](sstv.md): slow-scan-TV image transmission *(extra: `image`, `dsp`)*.
-- [Spectrogram art](spectrogram.md): paint an image into the spectrogram
-  *(extra: `image`, `dsp`)*.
-- [Watermarking](watermark.md): hide data in existing audio *(extra: `dsp`)*.
-
-## Install
-
-```bash
-pip install opentone        # core, no dependencies
-pip install opentone[all]   # + numpy, Pillow for the image/DSP schemes
+```mermaid
+flowchart LR
+    A[Text, bytes or image] --> B[OpenTone scheme] --> C[WAV file] --> D[OpenTone decoder] --> E[Text, bytes or image]
 ```
 
-## Uses
+## Quickstart
 
-DTMF, Morse, FSK, and MF move small amounts of data, such as a short URL or
-code, over an audio channel between devices, or carry an accessibility cue in
-sound. SSTV and spectrogram art carry images. Watermarking hides a payload
-inside other audio.
+```bash
+uv pip install --prerelease=allow opentone
+```
+
+```python
+from opentone import encode_text, decode
+
+encode_text("hi", "message.wav")
+print(decode("message.wav"))
+```
+
+```text
+hi
+```
+
+## Pages
+
+| Page | What you get there |
+| :--- | :--- |
+| [Quickstart](quickstart.md) | A first round trip and the dial-string form |
+| [DTMF encoding](encoding.md) | Text and dial-string encoding, timing and the WAV format |
+| [DTMF decoding](decoding.md) | The decoder, its parameters and recorded phone audio |
+| [DTMF reference](dtmf-reference.md) | The frequency grid and the symbol alphabet |
+| [Morse](morse.md) | Morse text and audio |
+| [FSK modem](fsk.md) | Bytes over frequency-shift keying |
+| [Caller-ID](callerid.md) | SDMF and MDMF messages |
+| [MF signalling](mf.md) | 2-of-6 tone symbols |
+| [Error correction](fec.md) | The Reed-Solomon coder |
+| [SSTV](sstv.md) | Grayscale images over audio |
+| [Spectrogram art](spectrogram.md) | An image painted into a spectrogram |
+| [Watermarking](watermark.md) | A payload hidden in existing audio |
+| [API reference](api-reference.md) | Every public function and class |

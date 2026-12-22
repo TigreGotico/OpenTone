@@ -1,63 +1,75 @@
-# Decoding
+# DTMF decoding
+<!-- agent-hint
+covers: how to decode DTMF audio and tune the detector
+source: opentone/dtmf.py:ToneDecoder
+generated: no
+verify: python3 -c "import re,subprocess,sys,tempfile;p=re.findall(r'\x60{3}python\n(.*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/decoding.md').read(),re.S);d=tempfile.mkdtemp();sys.exit(not p or any(subprocess.run([sys.executable,'-c',c],cwd=d,capture_output=True,text=True).stdout!=o for c,o in p))"
+see: dtmf-reference.md
+-->
 
-`decode` (or `ToneDecoder.decode_wave`) runs a Goertzel detector over a WAV file
-and returns the recovered string.
+`decode` and `ToneDecoder.decode_wave` run a Goertzel detector over a WAV file.
 
 ```python
-from opentone import decode
+from opentone import ToneDecoder, encode_text
 
-decode("message.wav")                    # hex layer on → original text
-decode("dial.wav", hex_decode=False)     # raw DTMF symbols
+encode_text("ok", "message.wav")
+print(ToneDecoder().decode_wave("message.wav"))
+print(ToneDecoder(hex_decode=False).decode_wave("message.wav"))
+```
+
+```text
+ok
+6F6B
 ```
 
 ## Sample rate
 
-The decoder must be told the sample rate of the input. OpenTone's own encoder
-writes 8 kHz, but the default decoder assumes 16 kHz to suit higher-rate
-recordings, so match the rate to your source:
+The decoder does not read the sample rate from the file. You give it with `sample_rate`. The default is 16000, which matches the output of the OpenTone DTMF encoder (see [DTMF encoding](encoding.md#wav-format-limit)). For a normal 8000 Hz recording, pass `sample_rate=8000`.
 
-```python
-decode("out.wav", sample_rate=8000)
-```
-
-To decode audio captured elsewhere, convert it to mono 16-bit PCM first:
+The input must be mono 16-bit PCM. To convert another file:
 
 ```bash
 ffmpeg -i some_file.mp3 -acodec pcm_s16le -ac 1 -ar 8000 out.wav
 ```
 
-## Tuning for noisy input
+## Parameters
 
-Three parameters trade sensitivity against false positives:
+| Parameter | Default | Effect |
+| :--- | :--- | :--- |
+| `sample_rate` | 16000 | Sample rate that the detector assumes |
+| `goertzel_n` | 210 | Samples in each detection block. A smaller block follows short tones |
+| `min_consecutive` | 6 | Equal detections in a row that make one symbol. Lower it for short tones |
+| `hex_decode` | `True` | Turns hexadecimal symbols back into ASCII text |
 
-- `sample_rate`: must match the WAV.
-- `goertzel_n`: Goertzel block size. Smaller windows react faster to short
-  tones, useful for tight phone recordings. Larger windows are more selective.
-- `min_consecutive`: how many identical detections in a row are required before
-  a symbol is accepted. Lower it for short tones, raise it to reject noise.
+With `hex_decode=True`, symbols that are not valid ASCII hexadecimal raise `ValueError` or `UnicodeDecodeError`.
 
-```python
-from opentone import ToneDecoder
+## Phone recordings
 
-# tighter, noisier phone-rate recording
-dec = ToneDecoder(sample_rate=8000, goertzel_n=92,
-                  min_consecutive=3, hex_decode=False)
-print(dec.decode_wave("phonecall.wav"))
+The `examples/` folder holds two 8000 Hz recordings. Run the script from the repository root:
+
+```bash
+python examples/decode_phone.py
 ```
 
-Real-world phone audio can decode imperfectly. Clean, encoder-generated WAV
-round-trips exactly.
+```console
+0123456789.wav -> 0123456789
+phonecall.wav  -> 05464273316
+```
 
-## Telephone E and F
+The script uses `goertzel_n=92` and `min_consecutive=3` for the noisier call. Real phone audio can decode with errors.
 
-On a physical keypad the symbols that OpenTone calls `E` and `F` correspond to
-`*` and `#`. When decoding phone recordings you may want to map them back:
+## Keypad `*` and `#`
+
+The OpenTone symbols `E` and `F` are the keypad `*` and `#`. Map them back after decoding:
 
 ```python
-text = decode("phonecall.wav", sample_rate=8000, goertzel_n=92,
-              min_consecutive=3, hex_decode=False)
-text = text.replace("E", "*").replace("F", "#")
+text = "1E2F"
+print(text.replace("E", "*").replace("F", "#"))
+```
+
+```text
+1*2#
 ```
 
 ---
-[← Encoding](encoding.md) · [Home](index.md) · [DTMF reference →](dtmf-reference.md)
+[← DTMF encoding](encoding.md) · [Home](index.md) · [DTMF reference →](dtmf-reference.md)

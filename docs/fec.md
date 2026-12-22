@@ -1,21 +1,33 @@
 # Error correction
+<!-- agent-hint
+covers: how the Reed-Solomon coder corrects errors
+source: opentone/fec/__init__.py
+generated: no
+verify: python3 -c "import re,subprocess,sys,tempfile;p=re.findall(r'\x60{3}python\n(.*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('docs/fec.md').read(),re.S);d=tempfile.mkdtemp();sys.exit(not p or any(subprocess.run([sys.executable,'-c',c],cwd=d,capture_output=True,text=True).stdout!=o for c,o in p))"
+see: sstv.md
+-->
 
-`opentone.fec` is a small, dependency-free Reed-Solomon coder over GF(256), used
-by the modem schemes to survive a noisy audio channel.
+`opentone.fec` is a Reed-Solomon coder over GF(256). It needs no other package.
 
 ```python
 from opentone.fec import rs_encode, rs_decode
 
-code = rs_encode(b"hello world", nsym=10)   # payload + 10 parity bytes
-rs_decode(code, nsym=10)                     # b"hello world"
+code = rs_encode(b"hello world", nsym=10)
+damaged = bytes([code[0] ^ 0xFF]) + code[1:]
+print(len(code))
+print(rs_decode(damaged, nsym=10))
 ```
 
-`nsym` parity bytes per block correct up to `nsym // 2` byte errors. Messages
-longer than `255 - nsym` bytes are split into RS(255) blocks transparently. A
-block with more errors than the parity can correct raises `ReedSolomonError`.
+```text
+21
+b'hello world'
+```
 
-The [FSK modem](fsk.md) wires this in directly via its `nsym` argument, so most
-callers never use `opentone.fec` on its own.
+- `nsym` parity bytes for each block correct up to `nsym // 2` wrong bytes. `nsym` is 1 to 254, default 10.
+- A message longer than `255 - nsym` bytes is split into blocks.
+- A block with too many errors raises `ReedSolomonError`.
+
+The [FSK modem](fsk.md) uses this coder through its `nsym` argument.
 
 ---
 [← MF signalling](mf.md) · [Home](index.md) · [SSTV →](sstv.md)
