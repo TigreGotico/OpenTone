@@ -13,8 +13,11 @@ OpenTone carries data through an audio channel. It is a Python library with tele
 
 ```bash
 uv pip install --prerelease=allow opentone              # core, no dependencies
-uv pip install --prerelease=allow "opentone[all]"       # adds numpy and Pillow
+uv pip install --prerelease=allow "opentone[dsp]"       # adds numpy: watermarks
+uv pip install --prerelease=allow "opentone[all]"       # adds numpy and Pillow: SSTV and spectrograms
 ```
+
+The extra `opentone[image]` adds Pillow only. SSTV and spectrograms need both packages.
 
 ## Quickstart
 
@@ -32,7 +35,7 @@ hello world
 SOS
 ```
 
-The DTMF encoder writes a WAV file that only the OpenTone decoder reads at standard tone frequencies. See [DTMF encoding](docs/encoding.md#wav-format-limit).
+The DTMF encoder writes a WAV file that a telephone or another DTMF decoder cannot read: at its stated sample rate, the tones have the wrong frequencies. The OpenTone decoder reads it. See [DTMF encoding](docs/encoding.md#wav-format-limit).
 
 ## Schemes
 
