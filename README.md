@@ -1,105 +1,76 @@
 # OpenTone
+<!-- agent-hint
+covers: what OpenTone does and how to start
+source: opentone/, pyproject.toml
+generated: no
+verify: python3 -c "import re,subprocess,sys,tempfile;p=re.findall(r'\x60{3}python\n(.*?)\x60{3}\n\n\x60{3}text\n(.*?)\x60{3}',open('README.md').read(),re.S);d=tempfile.mkdtemp();sys.exit(not p or any(subprocess.run([sys.executable,'-c',c],cwd=d,capture_output=True,text=True).stdout!=o for c,o in p))"
+see: docs/index.md
+-->
 
-A data-over-sound toolkit in pure Python. OpenTone carries data through an
-audio channel using a family of schemes: telephone tones, modems, Morse, image
-transmission, and watermarking. Each scheme is its own submodule that shares
-one set of WAV, synthesis, and Goertzel primitives. The core schemes have no
-dependencies.
+OpenTone carries data through an audio channel. It is a Python library with telephone tones, a modem, Morse, image transmission and watermarks. Each scheme is a submodule.
 
 ## Install
 
 ```bash
-pip install opentone            # core schemes (no dependencies)
-pip install opentone[all]       # + image/DSP schemes (numpy, Pillow)
+uv pip install --prerelease=allow opentone              # core, no dependencies
+uv pip install --prerelease=allow "opentone[dsp]"       # adds numpy: watermarks
+uv pip install --prerelease=allow "opentone[all]"       # adds numpy and Pillow: SSTV and spectrograms
 ```
 
-## Schemes
-
-| Module | What it carries | Dependencies |
-| --- | --- | --- |
-| `opentone.dtmf` | Telephone-keypad DTMF tones (text or dial strings) | none |
-| `opentone.morse` | Morse / CW on-off keyed tones | none |
-| `opentone.fsk` | Bytes over a Bell 202 frequency-shift-keying modem | none |
-| `opentone.callerid` | Bell 202 caller-ID (SDMF / MDMF) messages | none |
-| `opentone.mf` | Multi-frequency (R1) 2-of-6 signalling | none |
-| `opentone.fec` | Reed-Solomon error correction (shared by the modems) | none |
-| `opentone.sstv` | Images over slow-scan-TV-style FM | `numpy`, `Pillow` |
-| `opentone.spectrogram` | An image painted into the audio spectrogram | `numpy`, `Pillow` |
-| `opentone.watermark` | Hidden data inside existing audio | `numpy` |
+The extra `opentone[image]` adds Pillow only. SSTV and spectrograms need both packages.
 
 ## Quickstart
 
-DTMF (also re-exported at the top level for backwards compatibility):
-
 ```python
-from opentone import encode_text, decode
+from opentone import encode_text, decode, morse
 
 encode_text("hello world", "message.wav")
-print(decode("message.wav"))          # "hello world"
-```
-
-Morse:
-
-```python
-from opentone import morse
+print(decode("message.wav"))
 morse.encode_text("SOS", "sos.wav")
-print(morse.decode("sos.wav"))        # "SOS"
+print(morse.decode("sos.wav"))
 ```
 
-FSK modem, with optional Reed-Solomon error correction:
-
-```python
-from opentone import fsk
-fsk.encode(b"arbitrary bytes", "data.wav", nsym=8)
-print(fsk.decode("data.wav", nsym=8))  # b"arbitrary bytes"
+```text
+hello world
+SOS
 ```
 
-Caller-ID:
+The DTMF encoder writes a WAV file that a telephone or another DTMF decoder cannot read: at its stated sample rate, the tones have the wrong frequencies. The OpenTone decoder reads it. See [DTMF encoding](docs/encoding.md#wav-format-limit).
 
-```python
-from opentone import callerid
-callerid.encode("call.wav", number="5551234567", name="JARBAS AI",
-                timestamp="06041530", mdmf=True)
-print(callerid.decode("call.wav"))
-```
+## Schemes
 
-Image into a spectrogram, and slow-scan-TV image transmission:
-
-```python
-from opentone import spectrogram, sstv
-spectrogram.encode_image("logo.png", "logo.wav")   # view the WAV's spectrogram
-sstv.encode_image("photo.png", "photo.wav", width=160, height=120)
-img = sstv.decode_image("photo.wav", width=160, height=120)
-```
-
-Hide data in existing audio:
-
-```python
-from opentone import watermark
-watermark.embed("song.wav", "marked.wav", b"owner-id")
-print(watermark.extract("marked.wav", 8))   # b"owner-id"
-```
-
-## Input audio
-
-The tone schemes write 8 kHz mono 16-bit WAV. To decode audio from another
-source, convert it first:
-
-```bash
-ffmpeg -i some_file.mp3 -acodec pcm_s16le -ac 1 -ar 8000 out.wav
-```
+| Module | What it carries | Extra packages |
+| :--- | :--- | :--- |
+| `opentone.dtmf` | Text or dial strings as keypad tones | none |
+| `opentone.morse` | Morse tones | none |
+| `opentone.fsk` | Bytes with frequency-shift keying | none |
+| `opentone.callerid` | SDMF and MDMF caller-ID messages | none |
+| `opentone.mf` | Multi-frequency (R1) symbols | none |
+| `opentone.fec` | Reed-Solomon error correction | none |
+| `opentone.sstv` | Grayscale images | numpy, Pillow |
+| `opentone.spectrogram` | An image in the spectrogram | numpy, Pillow |
+| `opentone.watermark` | Bytes hidden in audio | numpy |
 
 ## Documentation
 
-- [Quickstart](docs/quickstart.md)
-- DTMF: [encoding](docs/encoding.md) · [decoding](docs/decoding.md) · [reference](docs/dtmf-reference.md)
-- [Morse](docs/morse.md) · [FSK modem](docs/fsk.md) · [Caller-ID](docs/callerid.md) · [MF signalling](docs/mf.md)
-- [Error correction](docs/fec.md)
-- [SSTV](docs/sstv.md) · [Spectrogram art](docs/spectrogram.md) · [Watermarking](docs/watermark.md)
-- [API reference](docs/api-reference.md)
+| Page | What you get there |
+| :--- | :--- |
+| [Quickstart](docs/quickstart.md) | A first round trip and the dial-string form |
+| [DTMF encoding](docs/encoding.md) | Text and dial-string encoding, timing and the WAV format |
+| [DTMF decoding](docs/decoding.md) | The decoder, its parameters and recorded phone audio |
+| [DTMF reference](docs/dtmf-reference.md) | The frequency grid and the symbol alphabet |
+| [Morse](docs/morse.md) | Morse text and audio |
+| [FSK modem](docs/fsk.md) | Bytes over frequency-shift keying |
+| [Caller-ID](docs/callerid.md) | SDMF and MDMF messages |
+| [MF signalling](docs/mf.md) | 2-of-6 tone symbols |
+| [Error correction](docs/fec.md) | The Reed-Solomon coder |
+| [SSTV](docs/sstv.md) | Grayscale images over audio |
+| [Spectrogram art](docs/spectrogram.md) | An image painted into a spectrogram |
+| [Watermarking](docs/watermark.md) | A payload hidden in existing audio |
+| [API reference](docs/api-reference.md) | Every public function and class |
 
-Runnable scripts are in [`examples/`](examples).
+Runnable scripts are in [examples/](examples/).
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
