@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2a4](https://github.com/TigreGotico/OpenTone/tree/0.1.2a4) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/OpenTone/compare/0.1.2a3...0.1.2a4)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#5](https://github.com/TigreGotico/OpenTone/pull/5) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a3](https://github.com/TigreGotico/OpenTone/tree/0.1.2a3) (2026-07-30)
 
 [Full Changelog](https://github.com/TigreGotico/OpenTone/compare/0.1.2a2...0.1.2a3)
