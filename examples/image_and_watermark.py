@@ -1,6 +1,6 @@
 """Image-over-sound and watermarking — needs the image/dsp extras.
 
-    pip install opentone[all]
+    uv pip install ".[all]"    # in a clone of the repository
 """
 import tempfile
 
@@ -8,7 +8,7 @@ try:
     import numpy as np
     from PIL import Image
 except ImportError:
-    raise SystemExit("install extras first: pip install opentone[all]")
+    raise SystemExit('install the extras first, in a clone of the repository: uv pip install ".[all]"')
 
 from opentone import spectrogram, sstv, watermark
 from opentone._audio import write_wav

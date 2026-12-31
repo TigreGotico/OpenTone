@@ -41,11 +41,17 @@ print(decode("dial.wav", hex_decode=False))
 
 ## Install
 
+Install from a clone. The name `opentone` on PyPI gives version 0.1.2, which has no extras and cannot run the examples in these docs.
+
 ```bash
-uv pip install --prerelease=allow opentone
+git clone https://github.com/TigreGotico/OpenTone
+cd OpenTone
+uv venv
+source .venv/bin/activate
+uv pip install .
 ```
 
-The DTMF, Morse, FSK, caller-ID, MF and error correction modules need no other package. For images and watermarks, install `"opentone[all]"`, which adds numpy and Pillow. Python 3.9 or later is necessary.
+The DTMF, Morse, FSK, caller-ID, MF and error correction modules need no other package. For images and watermarks, run `uv pip install ".[all]"`, which adds numpy and Pillow. Python 3.9 or later is necessary.
 
 ---
 [Home](index.md) · [DTMF encoding →](encoding.md)

@@ -16,10 +16,16 @@ flowchart LR
 
 ## Quickstart
 
+Install from a clone. The name `opentone` on PyPI gives version 0.1.2, which has no extras and cannot run the examples in these docs. Run one of the three `uv pip install` lines.
+
 ```bash
-uv pip install --prerelease=allow opentone              # core, no dependencies
-uv pip install --prerelease=allow "opentone[dsp]"       # adds numpy: watermarks
-uv pip install --prerelease=allow "opentone[all]"       # adds numpy and Pillow: SSTV and spectrograms
+git clone https://github.com/TigreGotico/OpenTone
+cd OpenTone
+uv venv
+source .venv/bin/activate
+uv pip install .              # core, no dependencies
+uv pip install ".[dsp]"       # adds numpy: watermarks
+uv pip install ".[all]"       # adds numpy and Pillow: SSTV and spectrograms
 ```
 
 ```python
